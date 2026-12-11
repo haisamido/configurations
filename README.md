@@ -125,6 +125,7 @@ creates `~/development` and `~/.ssh`. Then it shows a menu:
 | 6) `update_formulae` | Only the formulae. Never asks for your password |
 | 7) `update_casks` | Only the apps, if you're an admin. Asks for your password once. Apps that update themselves (VS Code, browsers) are left to their own updaters: `brew upgrade --cask --greedy` upgrades those too |
 | 8) `install_inuvika` | Installs the Inuvika OVD Enterprise Desktop Client, which isn't in Homebrew. Skips it if the latest version is already installed. Otherwise downloads Inuvika's `.pkg`, checks it's signed by Inuvika, and installs it with `sudo installer` (admin only, asks for your password once) |
+| 9) `start_services` | Runs `brew services start` for ollama, postgresql@18, redis, memcached and couchdb (the `SERVICES` list in `install.sh`). Skips any that aren't installed. Starts them as your user, no password. Colima isn't in the list because it starts a VM, so start it by hand |
 
 Formulae never need your password. If you're an admin, it asks for your
 password (or smart-card PIN) once, right before the first app, and keeps it

@@ -172,6 +172,7 @@ work_formulae() {
     nmap \
     nvm \
     octave \
+    ollama \
     openjdk@21 \
     openmotif \
     openvpn \
@@ -252,6 +253,7 @@ work_casks() {
     inkscape \
     kiro-cli \
     lens \
+    ollama-app \
     pgadmin4 \
     podman-desktop \
     postgres-app \
@@ -351,6 +353,32 @@ install_inuvika() {
   rm -rf "${tmp}"
 }
 
+# Background services started with `brew services start` (per-user LaunchAgents, no sudo).
+# Not installed ones are skipped. Colima is left out: it starts a VM, so run it by hand
+SERVICES=(
+  ollama
+  postgresql@18
+  redis
+  memcached
+  couchdb
+)
+
+start_services() {
+  local svc failed=false
+  for svc in "${SERVICES[@]}"; do
+    if ! brew list --formula "${svc}" > /dev/null 2>&1; then
+      echo "${svc} isn't installed, skipping"
+      continue
+    fi
+    echo "Starting ${svc}"
+    if ! brew services start "${svc}"; then
+      echo "Failed to start ${svc}"
+      failed=true
+    fi
+  done
+  [[ "${failed}" == false ]]
+}
+
 work() {
   check_homebrew_owner
   work_formulae
@@ -393,7 +421,8 @@ echo "  5) update (formulae, then casks)"
 echo "  6) update formulae only"
 echo "  7) update casks only"
 echo "  8) Install Inuvika OVD client (not in Homebrew)"
-read -r -p "Choice [1/2/3/4/5/6/7/8]: " choice
+echo "  9) Start services (ollama, postgresql, redis, memcached, couchdb)"
+read -r -p "Choice [1/2/3/4/5/6/7/8/9]: " choice
 
 case "${choice}" in
   1) echo; echo "Selected 1) Install work (formulae, then casks)" ;;
@@ -404,6 +433,7 @@ case "${choice}" in
   6) echo; echo "Selected 6) update formulae only" ;;
   7) echo; echo "Selected 7) update casks only" ;;
   8) echo; echo "Selected 8) Install Inuvika OVD client (not in Homebrew)" ;;
+  9) echo; echo "Selected 9) Start services" ;;
 esac
 
 case "${choice}" in
@@ -423,5 +453,6 @@ case "${choice}" in
   6) update_formulae ;;
   7) update_casks ;;
   8) install_inuvika ;;
+  9) start_services ;;
   *) echo "Invalid choice"; exit 1 ;;
 esac

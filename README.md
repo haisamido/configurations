@@ -293,6 +293,10 @@ printf '\n# casks\n' >> "$f"
 brew list --cask | sort >> "$f"
 ```
 
+`install.sh` does this itself after install and update choices 1 to 7 (`update_brew_installs`),
+so the file is refreshed on every run. Choices 8 and 9 leave it alone. The script writes to a
+temp file first, so a failed `brew` call can't leave it half-written.
+
 Each line has its own redirection on purpose. Wrapping them in
 `{ ...; } > file` lets VS Code's terminal write its hidden shell-integration
 markers (`^[]633;...`) into the file.
@@ -314,6 +318,14 @@ ls /opt/homebrew/Caskroom/
 CASK=xquartz    # a cask that isn't really installed
 rm -rf /opt/homebrew/Caskroom/"${CASK:?}"
 ```
+
+`install.sh` repairs these itself. `repair_casks` checks every installed cask's
+`.app` artifact (from `brew info --json=v2`). If the app is missing from
+`/Applications` and `~/Applications`, or is an empty folder with no
+`Contents/Info.plist` (macOS reports it as damaged), it runs
+`brew reinstall --cask` on that cask. It runs before `work_casks` (options 1 and 3) and before the cask upgrade
+(options 5 and 7). Pkg-only casks have no `.app` to check, so they aren't
+repaired this way; use the `--force` steps above for those.
 
 ## Podman
 

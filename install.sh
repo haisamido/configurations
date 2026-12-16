@@ -235,7 +235,33 @@ work_formulae() {
     zsync
 }
 
+# Homebrew can record a cask as installed after its app was deleted (or a .pkg step failed),
+# and then `brew install` skips it. For every installed cask whose .app artifact is missing from
+# /Applications and ~/Applications, reinstall it. Pkg-only casks have no .app to check, so they're skipped
+repair_casks() {
+  local cask app
+  local -a broken=()
+  [[ -z "$(brew list --cask)" ]] && return 0
+  command -v jq > /dev/null 2>&1 || brew install jq
+  while IFS=' ' read -r cask app; do
+    # An app folder with no Contents/Info.plist is an empty shell (macOS calls it damaged), so it's broken too
+    if [[ ! -f "/Applications/${app}/Contents/Info.plist" && ! -f "${HOME}/Applications/${app}/Contents/Info.plist" ]]; then
+      echo
+      echo "${cask}: ${app} is missing, will reinstall ${cask}"
+      broken+=("${cask}")
+    fi
+  done < <(brew info --cask --json=v2 $(brew list --cask) 2>/dev/null \
+    | jq -r '.casks[] | .token as $t | (.artifacts // [])[] | (.app // [])[]
+        | select(type == "string" and (contains("/") | not)) | "\($t) \(.)"')
+  if (( ${#broken[@]} )); then
+    for cask in $(printf '%s\n' "${broken[@]}" | sort -u); do
+      brew reinstall --cask "${cask}"
+    done
+  fi
+}
+
 work_casks() {
+  repair_casks
   brew install --cask \
     appcleaner \
     blender \
@@ -301,6 +327,7 @@ update_casks() {
   check_homebrew_owner
   can_install_casks || return 0
   brew update
+  repair_casks
   brew upgrade --cask
   brew cleanup
 }
@@ -310,7 +337,10 @@ update() {
   check_homebrew_owner
   brew update
   brew upgrade --formula
-  can_install_casks && brew upgrade --cask
+  if can_install_casks; then
+    repair_casks
+    brew upgrade --cask
+  fi
   brew cleanup
 }
 
@@ -412,6 +442,32 @@ home() {
     surge-xt
 }
 
+# Snapshot of what's installed, written next to this script, so the repo always matches the Mac.
+# Rewritten through a temp file so a failed brew call can't leave it half-written
+update_brew_installs() {
+  local out tmp
+  out="$(cd "$(dirname "$0")" && pwd)/brew_installs.txt"
+  tmp="$(mktemp)"
+  cat > "${tmp}" <<'HEADER'
+# Generated from the repo root with:
+#   f=brew_installs.txt
+#   cat > "$f" <<'EOF'   # writes this header, up to the closing EOF
+#   echo "# formulae" >> "$f"
+#   brew leaves --installed-on-request | sort >> "$f"
+#   printf '\n# casks\n' >> "$f"
+#   brew list --cask | sort >> "$f"
+
+HEADER
+  # Each line has its own redirection, as in the README header
+  echo "# formulae" >> "${tmp}"
+  brew leaves --installed-on-request | sort >> "${tmp}"
+  printf '\n# casks\n' >> "${tmp}"
+  brew list --cask | sort >> "${tmp}"
+  chmod 644 "${tmp}"
+  mv "${tmp}" "${out}"
+  echo "Updated ${out}"
+}
+
 echo "Select action:"
 echo "  1) Install work (formulae, then casks)"
 echo "  2) Install work formulae only"
@@ -455,4 +511,9 @@ case "${choice}" in
   8) install_inuvika ;;
   9) start_services ;;
   *) echo "Invalid choice"; exit 1 ;;
+esac
+
+# Only the install and update choices change what's installed
+case "${choice}" in
+  1|2|3|4|5|6|7) update_brew_installs ;;
 esac

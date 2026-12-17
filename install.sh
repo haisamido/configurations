@@ -173,6 +173,7 @@ work_formulae() {
     nvm \
     octave \
     ollama \
+    opencode \
     openjdk@21 \
     openmotif \
     openvpn \

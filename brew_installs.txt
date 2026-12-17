@@ -97,6 +97,7 @@ nmap
 nvm
 octave
 ollama
+opencode
 openjdk@21
 openmotif
 openvpn
@@ -119,7 +120,6 @@ qemu
 qt
 rclone
 redis
-ripgrep
 rpm2cpio
 rsync
 ruby

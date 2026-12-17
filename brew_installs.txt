@@ -12,6 +12,7 @@ actionlint
 age
 amazon-ecs-cli
 ansible
+argocd
 autoconf
 aws-sam-cli
 aws-shell
@@ -44,6 +45,7 @@ espeak-ng
 exiftool
 eza
 fd
+flux
 fzf
 gawk
 gh
@@ -105,6 +107,7 @@ p7zip
 parallel
 peco
 perl
+pgcli
 pidof
 pigz
 pipx

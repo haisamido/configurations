@@ -71,6 +71,7 @@ work_formulae() {
     age \
     amazon-ecs-cli \
     ansible \
+    argocd \
     autoconf \
     aws-c-auth \
     aws-c-cal \
@@ -116,6 +117,7 @@ work_formulae() {
     eza \
     fd \
     ffmpeg \
+    flux \
     fzf \
     gawk \
     gcc \
@@ -183,6 +185,7 @@ work_formulae() {
     parallel \
     peco \
     perl \
+    pgcli \
     pidof \
     pigz \
     pipx \

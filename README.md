@@ -271,6 +271,10 @@ A few need a one-time setting before they do anything:
   your current shell. The shell profile aliases `assume` to `. assume`.
 - **`aws-vault`** and **`granted`** both manage AWS credentials. Use whichever
   suits a project; they don't interfere with each other.
+- **`pgcli`** is a `psql` replacement with autocomplete. It connects the same
+  way, for example `pgcli -h localhost -U postgres`.
+- **`argocd`** and **`flux`** use your current kubeconfig (`kubectl config
+  current-context`). `argocd` also needs `argocd login <server>` once per server.
 
 To save that list to [brew_installs.txt](brew_installs.txt), with these commands as a
 header at the top of the file:
